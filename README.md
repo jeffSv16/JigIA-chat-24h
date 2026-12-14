@@ -91,4 +91,3 @@ npm run dev
 ## Próximos passos
 
 - Suporte a imagem, documento e áudio, convertidos em texto e incorporados à mesma memória de 24 horas.
-- Demonstração visual (GIF) do funcionamento do chat neste README.
