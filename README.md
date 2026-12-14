@@ -1,6 +1,6 @@
 # JigIA
 
-Chat que conversa, lembra do que foi dito e esquece sozinho depois de 24 horas. Projeto de portfólio para aprender uma stack nova: Python, FastAPI, SvelteKit e Redis. Sem login e sem objetivo comercial.
+Chat com IA que conversa, lembra do que foi dito ao longo do dia e esquece sozinho depois de 24 horas. Projeto de portfólio para aprender uma stack nova: Python, FastAPI, SvelteKit e Redis. Sem login e sem objetivo comercial.
 
 A IA responde de verdade e só lembra do que foi dito neste dia. Passou de 24 horas, a conversa some.
 
@@ -12,7 +12,7 @@ A conversa mora numa chave só do Redis, `conversa:{id}`.
 - A chave nasce com TTL de 24 horas. Esse prazo só é renovado quando chega mensagem nova. Se ninguém falar, o Redis apaga a conversa sozinho — sem job de limpeza.
 - **Apagar agora** remove a chave na hora.
 
-O id da conversa fica no navegador (`localStorage`). Não tem conta.
+O id da conversa fica no navegador (`localStorage`). Não tem conta nem login.
 
 ## Como uma mensagem anda
 
@@ -20,7 +20,7 @@ O id da conversa fica no navegador (`localStorage`). Não tem conta.
 2. A tela chama `POST /api/chat`.
 3. A API lê o histórico ainda válido e acrescenta a mensagem.
 4. Esse histórico vai para o Groq, que responde com o que já foi dito no dia.
-5. API grava de novo, com TTL de 24 horas, e devolve a conversa.
+5. A API grava de novo, com TTL de 24 horas, e devolve a conversa.
 6. A tela mostra o dia inteiro.
 
 ```
@@ -45,9 +45,9 @@ O SvelteKit encaminha `/api` para o FastAPI, então o navegador fala com uma ori
 | IA       | Groq, modelo `openai/gpt-oss-120b`, trocável por `AI_PROVIDER` |
 | Subir    | Docker Compose          |
 
-A chave fica só em variável de ambiente. O repositório leva o `.env.example`, sem chave. A gratuita sai de [console.groq.com/keys](https://console.groq.com/keys) e entra em `GROQ_API_KEY` no `.env`.
+A chave fica só em variável de ambiente. O repositório leva o `.env.example`, sem chave. A chave gratuita sai de [console.groq.com/keys](https://console.groq.com/keys) e entra em `GROQ_API_KEY` no `.env`.
 
-O plano pedia o Llama 3.3 70B. A Groq tirou esse modelo do plano gratuito em agosto de 2026, então o padrão agora é `openai/gpt-oss-120b`. Para usar outro, muda `GROQ_MODEL`.
+Nota sobre o modelo: o Llama 3.3 70B foi removido do plano gratuito da Groq em agosto de 2026, por isso o padrão atual é `openai/gpt-oss-120b`. Para usar outro modelo, defina `GROQ_MODEL`.
 
 ## Como rodar
 
@@ -57,9 +57,9 @@ Com Docker instalado, na pasta do projeto:
 docker compose up --build
 ```
 
-Abre [http://localhost:5173](http://localhost:5173). A documentação da API fica em [http://localhost:8000/docs](http://localhost:8000/docs).
+Abra [http://localhost:5173](http://localhost:5173). A documentação da API fica em [http://localhost:8000/docs](http://localhost:8000/docs).
 
-Para provar o fluxo: manda uma mensagem, manda outra, e vê a segunda citar a primeira. **Apagar agora** limpa. Se deixar a conversa quieta por 24 horas, o Redis apaga sozinho.
+Para testar o fluxo: envie uma mensagem, envie outra e veja a segunda citar a primeira. **Apagar agora** limpa a conversa. Se a conversa ficar quieta por 24 horas, o Redis apaga sozinho.
 
 ### Testes, sem Redis
 
@@ -74,7 +74,7 @@ Os testes usam uma memória em dicionário com a mesma regra das 24 horas. O Red
 
 ### Sem Docker
 
-Sobe um Redis em `localhost:6379`, copia `.env.example` para `.env` e ajusta se precisar. Sem Redis, dá para ver a tela com `MEMORY_BACKEND=memory` — essa memória morre quando a API fecha e não substitui o TTL do Redis.
+Suba um Redis em `localhost:6379`, copie `.env.example` para `.env` e ajuste se precisar. Sem Redis, dá para ver a tela com `MEMORY_BACKEND=memory` — essa memória morre quando a API fecha e não substitui o TTL do Redis.
 
 ```bash
 # terminal 1
@@ -88,9 +88,7 @@ npm install
 npm run dev
 ```
 
-## O que fica para depois
+## Próximos passos
 
-- GIF no README, na hora de publicar.
-- Imagem, documento e áudio — cada um numa etapa, virando texto dentro da mesma memória de 1 dia.
-
-Nada sobe para o GitHub sem você pedir.
+- Suporte a imagem, documento e áudio, convertidos em texto e incorporados à mesma memória de 24 horas.
+- Demonstração visual (GIF) do funcionamento do chat neste README.
